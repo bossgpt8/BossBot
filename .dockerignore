@@ -1,0 +1,9 @@
+node_modules
+dist
+session
+temp
+tmp
+.git
+.replit
+replit.nix
+*.log
