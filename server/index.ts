@@ -18,8 +18,8 @@ app.use(express.urlencoded({ extended: false }));
     next();
   });
 
-  const PORT = 5000;
+  const PORT = Number(process.env.PORT) || 5000;
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`Web Dashboard serving on port ${PORT}`);
+    console.log(`Boss Bot Server active on port ${PORT}`);
   });
 })();
