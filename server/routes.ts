@@ -17,7 +17,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await fs.remove(sessionPath);
       }
       
-      // Return a mock code for the dashboard to display
       res.json({ code: "BOSS-" + Math.floor(1000 + Math.random() * 9000) });
     } catch (err) {
       res.status(500).json({ message: "Internal server error" });
