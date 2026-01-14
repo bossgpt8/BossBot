@@ -10,10 +10,24 @@ app.use(express.urlencoded({ extended: false }));
 (async () => {
   const server = await registerRoutes(app);
   
-  // Custom static file serving since server/vite.ts is restricted
-  const clientPath = path.resolve(process.cwd(), "client");
+  // Custom static file serving
   const distPath = path.resolve(process.cwd(), "dist", "public");
+  const clientPath = path.resolve(process.cwd(), "client");
   
+  // Logging middleware
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on("finish", () => {
+      if (req.path.startsWith("/api")) {
+        console.log(`${req.method} ${req.path} ${res.statusCode} in ${Date.now() - start}ms`);
+      }
+    });
+    next();
+  });
+
+  // API routes are handled by registerRoutes
+  
+  // Serve static files
   if (fs.existsSync(distPath)) {
     app.use(express.static(distPath));
     app.get("*", (req, res, next) => {
@@ -21,11 +35,17 @@ app.use(express.urlencoded({ extended: false }));
       res.sendFile(path.resolve(distPath, "index.html"));
     });
   } else {
-    // Development fallback
+    // In Replit environment or development without build
     app.use(express.static(clientPath));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api")) return next();
-      res.sendFile(path.resolve(clientPath, "index.html"));
+      // Try to serve index.html from client folder
+      const indexPath = path.resolve(clientPath, "index.html");
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        res.status(404).send("Frontend not built and client/index.html not found.");
+      }
     });
   }
 
