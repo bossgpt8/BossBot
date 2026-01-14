@@ -30,16 +30,13 @@ app.use(express.urlencoded({ extended: false }));
   // Serve static files
   if (fs.existsSync(distPath)) {
     app.use(express.static(distPath));
-    app.get("*", (req, res, next) => {
-      if (req.path.startsWith("/api")) return next();
+    app.get(/^\/(?!api).*/, (req, res) => {
       res.sendFile(path.resolve(distPath, "index.html"));
     });
   } else {
     // In Replit environment or development without build
     app.use(express.static(clientPath));
-    app.get("*", (req, res, next) => {
-      if (req.path.startsWith("/api")) return next();
-      // Try to serve index.html from client folder
+    app.get(/^\/(?!api).*/, (req, res) => {
       const indexPath = path.resolve(clientPath, "index.html");
       if (fs.existsSync(indexPath)) {
         res.sendFile(indexPath);
